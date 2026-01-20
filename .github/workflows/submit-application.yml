@@ -1,0 +1,50 @@
+name: Submit B12 Application
+
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: 'Your full name'
+        required: true
+        type: string
+      email:
+        description: 'Your email address'
+        required: true
+        type: string
+      resume_link:
+        description: 'Link to your resume (PDF, HTML, or LinkedIn)'
+        required: true
+        type: string
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests
+      
+      - name: Submit application
+        env:
+          NAME: ${{ inputs.name }}
+          EMAIL: ${{ inputs.email }}
+          RESUME_LINK: ${{ inputs.resume_link }}
+          REPOSITORY_LINK: ${{ github.server_url }}/${{ github.repository }}
+          ACTION_RUN_LINK: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          python submit_application.py \
+            --name "$NAME" \
+            --email "$EMAIL" \
+            --resume-link "$RESUME_LINK" \
+            --repository-link "$REPOSITORY_LINK" \
+            --action-run-link "$ACTION_RUN_LINK"
